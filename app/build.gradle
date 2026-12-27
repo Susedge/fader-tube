@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keyDir = new File(System.getProperty('user.home'), '.android/fader-tube')
+def keyPasswordFile = new File(keyDir, 'password.txt')
+android {
+    namespace 'ph.fader.tube'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ph.fader.tube'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        if (keyPasswordFile.isFile()) {
+            personal {
+                storeFile new File(keyDir, 'release.p12')
+                storePassword keyPasswordFile.text.trim()
+                keyAlias 'fader-tube'
+                keyPassword keyPasswordFile.text.trim()
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (keyPasswordFile.isFile()) signingConfig signingConfigs.personal
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+    testImplementation 'junit:junit:4.13.2'
+}
+
+tasks.register('personalApk', Copy) {
+    dependsOn 'assembleRelease'
+    from layout.buildDirectory.file('outputs/apk/release/app-release.apk')
+    into rootProject.layout.projectDirectory.dir('dist')
+    rename { 'Fader-Tube.apk' }
+    doFirst {
+        if (!keyPasswordFile.isFile()) throw new GradleException('Run tools/New-SigningKey.ps1 first.')
+    }
+}

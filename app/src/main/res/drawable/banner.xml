@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV launcher artwork, rendered once at the Android TV banner size. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="VectorRaster"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <path android:fillColor="#111115" android:pathData="M0,0 H320 V180 H0 Z" />
+
+    <group android:name="mark" android:translateX="13" android:translateY="56" android:scaleX="0.68" android:scaleY="0.68">
+        <path
+            android:fillColor="#FF9B80"
+            android:pathData="M18.6,31.8 C19.4,28.5 21.3,27 24.8,27 H32.6 L21.8,73 H14 C10.6,73 8.5,70.4 9.3,67 Z" />
+        <path
+            android:fillColor="#FF544D"
+            android:pathData="M39.2,25.5 C40.5,19.8 45.8,17.7 50.9,20.9 L87.2,43.7 C92.3,46.9 91.9,53.5 86.5,56 L35.7,79.6 C29.9,82.3 25,78.3 26.4,72.3 Z" />
+    </group>
+    <group android:name="wordmark" android:translateX="84" android:translateY="75" android:scaleX="1.25" android:scaleY="1.25">
+        <!-- F -->
+        <path android:fillColor="#FFF9F3"
+            android:pathData="M0,0 H16.8 V4.6 H5 V10.3 H15 V14.8 H5 V24 H0 Z" />
+        <!-- a -->
+        <path android:fillColor="#FFF9F3"
+            android:pathData="M31.9,6.6 H36.5 V24 H31.9 V22 C30.7,23.55 28.9,24.4 26.5,24.4 C21.8,24.4 18.2,20.6 18.2,15.3 C18.2,10 21.8,6.2 26.5,6.2 C28.9,6.2 30.7,7.1 31.9,8.6 Z M27.5,10.4 C24.9,10.4 23,12.4 23,15.3 C23,18.2 24.9,20.2 27.5,20.2 C30.2,20.2 31.95,18.2 31.95,15.3 C31.95,12.4 30.2,10.4 27.5,10.4 Z" />
+        <!-- d -->
+        <path android:fillColor="#FFF9F3"
+            android:pathData="M52.4,-1 H57.1 V24 H52.5 V22 C51.3,23.55 49.5,24.4 47.1,24.4 C42.4,24.4 38.8,20.6 38.8,15.3 C38.8,10 42.4,6.2 47.1,6.2 C49.5,6.2 51.3,7.1 52.4,8.5 Z M48.1,10.4 C45.5,10.4 43.6,12.4 43.6,15.3 C43.6,18.2 45.5,20.2 48.1,20.2 C50.8,20.2 52.55,18.2 52.55,15.3 C52.55,12.4 50.8,10.4 48.1,10.4 Z" />
+        <!-- e -->
+        <path android:fillColor="#FFF9F3"
+            android:pathData="M76.9,16.8 H64.1 C64.6,19.35 66.35,20.6 68.95,20.6 C70.8,20.6 72.2,19.95 73.3,18.7 L76.15,21.25 C74.4,23.3 72.05,24.4 68.8,24.4 C63.2,24.4 59.4,20.6 59.4,15.3 C59.4,10.1 63.25,6.2 68.4,6.2 C73.65,6.2 77,9.9 77,15.25 Z M64.1,13.65 H72.45 C72.15,11.3 70.7,9.9 68.35,9.9 C66.1,9.9 64.6,11.3 64.1,13.65 Z" />
+        <!-- r -->
+        <path android:fillColor="#FFF9F3"
+            android:pathData="M79.3,6.6 H83.9 V9.7 C85.1,7.3 87.1,6.1 90.25,6.25 V11.1 H89.45 C86.1,11.1 84,13.1 84,17.05 V24 H79.3 Z" />
+        <!-- T -->
+        <path android:fillColor="#FFF9F3"
+            android:pathData="M97,0 H116.45 V4.6 H109.25 V24 H104.2 V4.6 H97 Z" />
+        <!-- u -->
+        <path android:fillColor="#FFF9F3"
+            android:pathData="M116.45,6.6 H121.2 V16.2 C121.2,18.7 122.45,20.1 124.6,20.1 C126.9,20.1 128.3,18.5 128.3,15.95 V6.6 H133.05 V24 H128.45 V21.8 C127.3,23.35 125.5,24.4 123.15,24.4 C118.95,24.4 116.45,21.65 116.45,17.1 Z" />
+        <!-- b -->
+        <path android:fillColor="#FFF9F3"
+            android:pathData="M136,-1 H140.7 V8.5 C141.8,7.1 143.6,6.2 146,6.2 C150.7,6.2 154.3,10 154.3,15.3 C154.3,20.6 150.7,24.4 146,24.4 C143.6,24.4 141.8,23.55 140.6,22 V24 H136 Z M145,10.4 C142.3,10.4 140.55,12.4 140.55,15.3 C140.55,18.2 142.3,20.2 145,20.2 C147.6,20.2 149.5,18.2 149.5,15.3 C149.5,12.4 147.6,10.4 145,10.4 Z" />
+        <!-- e -->
+        <path android:fillColor="#FFF9F3"
+            android:pathData="M173.6,16.8 H160.8 C161.3,19.35 163.05,20.6 165.65,20.6 C167.5,20.6 168.9,19.95 170,18.7 L172.85,21.25 C171.1,23.3 168.75,24.4 165.5,24.4 C159.9,24.4 156.1,20.6 156.1,15.3 C156.1,10.1 159.95,6.2 165.1,6.2 C170.35,6.2 173.7,9.9 173.7,15.25 Z M160.8,13.65 H169.15 C168.85,11.3 167.4,9.9 165.05,9.9 C162.8,9.9 161.3,11.3 160.8,13.65 Z" />
+    </group>
+</vector>

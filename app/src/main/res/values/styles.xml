@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Fader Tube</string>
+    <style name="TubeTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#111115</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorAccent">#FF544D</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>
