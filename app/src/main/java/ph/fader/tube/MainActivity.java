@@ -43,7 +43,7 @@ public final class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback fullScreenCallback;
     private volatile boolean filtering;
     private boolean backDown, longBack, loading;
-    private String filterSource;
+    private String filterSource, guideSource;
     private final Runnable timeout = () -> {
         if (loading) error("YouTube is taking too long to respond.");
     };
@@ -63,13 +63,18 @@ public final class MainActivity extends Activity {
         setContentView(root);
         overlay = new TvOverlay(this, this::action);
         root.addView(overlay, new FrameLayout.LayoutParams(FILL, FILL));
-        try (InputStream in = getAssets().open("clean-tv.js");
-             Scanner scanner = new Scanner(in, "UTF-8")) {
-            filterSource = scanner.useDelimiter("\\A").next();
-        } catch (IOException e) {
-            throw new IllegalStateException("Missing local filter", e);
-        }
+        filterSource = readScript("clean-tv.js");
+        guideSource = readScript("guide-fit.js");
         home();
+    }
+
+    private String readScript(String name) {
+        try (InputStream in = getAssets().open(name);
+             Scanner scanner = new Scanner(in, "UTF-8")) {
+            return scanner.useDelimiter("\\A").next();
+        } catch (IOException e) {
+            throw new IllegalStateException("Missing local script: " + name, e);
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -172,6 +177,8 @@ public final class MainActivity extends Activity {
 
         @Override public void onPageFinished(WebView view, String url) {
             if (view != web || !TvPolicy.allowedPage(url)) return;
+            // The sidebar fit is independent of the optional ad filter.
+            view.evaluateJavascript(guideSource, null);
             if (!early && filtering) view.evaluateJavascript(filterSource, null);
             if (loading) checkReady(view);
         }
