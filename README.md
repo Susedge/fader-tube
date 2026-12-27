@@ -6,6 +6,8 @@ A small Android TV app for a family living room. It opens **YouTube's own TV web
 
 ## First use
 
+The Fader Remote shortcut `fadertube://open` opens or resumes Fader Tube. It does not accept a video or website URL. The TV browser still starts at the built-in YouTube TV page on a fresh launch.
+
 1. Open **Fader Tube** from the TV's Apps row. This app is separate from Fader TV, SmartTube and the official YouTube app. The remote's dedicated YouTube button still opens its usual app.
 2. To try it without an account, choose **More options → Watch as guest** if YouTube offers it. On a fresh profile, **Search** may be the best place to start. For sign-in, use YouTube's on-screen phone pairing instructions. The app does not import your Google TV account or ask for a password.
 3. Press **OK** on a video. Press **Back** to return to the previous YouTube screen. Hold **Back** for the Fader Tube menu.

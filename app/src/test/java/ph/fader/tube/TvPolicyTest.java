@@ -2,8 +2,25 @@ package ph.fader.tube;
 
 import static org.junit.Assert.*;
 import org.junit.Test;
+import org.w3c.dom.Element;
+import java.io.File;
+import javax.xml.parsers.DocumentBuilderFactory;
 
 public class TvPolicyTest {
+    @Test public void remoteShortcutOnlyLaunchesTheAppAndNeverSuppliesAWebPage() throws Exception {
+        Element manifest = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(new File("src/main/AndroidManifest.xml")).getDocumentElement();
+        Element data = (Element) manifest.getElementsByTagName("data").item(0);
+        assertEquals("fadertube", data.getAttribute("android:scheme"));
+        assertEquals("open", data.getAttribute("android:host"));
+        Element filter = (Element) data.getParentNode();
+        Element action = (Element) filter.getElementsByTagName("action").item(0);
+        assertEquals("android.intent.action.VIEW", action.getAttribute("android:name"));
+        assertFalse(TvPolicy.allowedPage("fadertube://open"));
+        assertFalse(TvPolicy.allowedPage("fadertube://open?url=https://example.org"));
+        assertEquals("https://www.youtube.com/tv", TvPolicy.HOME);
+    }
+
     @Test public void nativeTvPageAndRoutesStayInTheApp() {
         assertTrue(TvPolicy.allowedPage(TvPolicy.HOME));
         assertTrue(TvPolicy.allowedPage(TvPolicy.HOME + "/?hl=en#browse"));
