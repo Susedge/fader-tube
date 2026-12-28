@@ -1,5 +1,9 @@
 <resources>
     <string name="app_name">Fader Tube</string>
+    <string name="search_hint">Search Fader Tube</string>
+    <string name="voice_prompt">What would you like to watch?</string>
+    <string name="voice_label">Voice search</string>
+    <string name="voice_unavailable">Voice search unavailable. Use the on-screen keyboard.</string>
     <style name="TubeTheme" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">#111115</item>
         <item name="android:windowFullscreen">true</item>

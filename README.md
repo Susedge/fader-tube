@@ -17,10 +17,16 @@ The left menu automatically keeps the profile row and Settings within the visibl
 | Remote | Action |
 | --- | --- |
 | Arrows / OK | Browse, use the on-screen keyboard, select a video or control playback |
+| Hold OK | Ask the TV speech recognizer for a Fader Tube search |
+| Mic / Search | Starts voice search if the TV sends the button to the open app |
 | Back | Go back one step inside YouTube |
 | Hold Back / Menu | Open the native options panel |
 | Back while the panel is open | Close it without losing your place |
 | Home | Return to the TV launcher |
+
+**Voice search** opens the TV's speech dialog. Say a title or topic, for example “GMA 24 Oras”. Fader Tube receives the recognized text and shows YouTube TV results. Back cancels the prompt. If there is no speech recognizer, the YouTube TV search keyboard opens instead.
+
+Google TV may reserve the [Assistant button](https://developer.android.com/reference/android/view/KeyEvent#KEYCODE_VOICE_ASSIST) even when a video app is in front. Fader Tube accepts Android search callbacks and queries directed to it, but cannot force Google Assistant to forward a global request. If your mic key goes to Assistant, **hold OK** while browsing or watching, or use **Hold Back → Voice search**. No global button remapping or Assistant changes are made.
 
 **YouTube home** reloads the TV site. **Ad filter** switches filtering on or off, saves that choice on this device and reopens the home page. **Exit Fader Tube** closes the app. If a page won't load, use the retry screen or try again without the filter.
 
@@ -31,7 +37,7 @@ The left menu automatically keeps the profile row and Settings within the visibl
 - The local filter is on by default. It blocks selected advertising requests and removes recognized ad entries from TV feeds and player data. It doesn't skip sponsorships recorded inside videos. Changes to YouTube can break playback or let ads through. It isn't a guarantee of ad-free viewing.
 - Some videos require YouTube sign-in or verification even when browsing works as a guest. Fader Tube does not bypass those checks, content restrictions or paid access.
 - The app uses Android System WebView for browsing, playback, cookies and site storage. Only the HTTPS YouTube TV page is allowed for top-level navigation. Media and embedded resources still use YouTube's own services and CDNs. There is no native JavaScript bridge, remote filter download, developer analytics service or API key.
-- The only requested Android permission is internet access. There is no microphone permission or built-in voice search. To remove a saved session, sign out in YouTube or clear **Fader Tube** data in Android TV settings (this also resets the filter).
+- The only requested Android permission is internet access. The system speech service handles audio and may process it online. Fader Tube does not record audio, give the web page microphone access or log queries. Search words are sent to YouTube and may appear in your YouTube history. To remove a saved session, sign out in YouTube or clear **Fader Tube** data in Android TV settings (this also resets the filter).
 - Requires Android 6.0 or newer and a compatible, up-to-date Android System WebView. Actual support depends on the TV website, its sign-in rules and the device's codecs. On older WebViews without document-start scripting the filter is less effective.
 
 ## Install or update
@@ -45,6 +51,8 @@ Use JDK 17 and Android SDK platform 35. Set `ANDROID_HOME` or configure your SDK
 ```powershell
 .\gradlew.bat testDebugUnitTest lintDebug assembleDebug
 node --test tools/filter.test.mjs tools/guide-fit.test.mjs
+# Optional: on a dedicated test emulator, test with simulated speech results
+.\gradlew.bat connectedDebugAndroidTest
 # Only when provisioning a new signing identity, not for updates:
 .\tools\New-SigningKey.ps1
 .\gradlew.bat :app:personalApk

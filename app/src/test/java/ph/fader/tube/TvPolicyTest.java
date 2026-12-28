@@ -7,6 +7,44 @@ import java.io.File;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 public class TvPolicyTest {
+    @Test public void voiceSearchTargetsTheTvResultsPageOnly() {
+        assertEquals("https://www.youtube.com/tv#/search?q=GMA%2024%20Oras",
+                TvPolicy.searchPage("  GMA 24 Oras  "));
+        assertEquals(TvPolicy.SEARCH + "?q=Bi%C3%B1an%20%26%20TV5%20%23100%25%20%2B",
+                TvPolicy.searchPage("Biñan & TV5 #100% +"));
+        String url = TvPolicy.searchPage("https://elsewhere.example/?q=test#watch");
+        assertTrue(TvPolicy.allowedPage(url));
+        assertEquals(TvPolicy.SEARCH + "?q=https%3A%2F%2Felsewhere.example%2F%3Fq%3Dtest%23watch", url);
+    }
+
+    @Test public void canceledEmptyAndExcessiveSpeechNeverNavigate() {
+        assertNull(TvPolicy.searchPage(null));
+        assertNull(TvPolicy.searchPage("   \n\t "));
+        assertNull(TvPolicy.searchPage("x".repeat(513)));
+        assertNotNull(TvPolicy.searchPage("x".repeat(512)));
+    }
+
+    @Test public void inAppSearchDoesNotClaimAssistantOrRequestMicrophone() throws Exception {
+        Element manifest = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                .parse(new File("src/main/AndroidManifest.xml")).getDocumentElement();
+        java.util.Set<String> actions = new java.util.HashSet<>();
+        org.w3c.dom.NodeList entries = manifest.getElementsByTagName("activity").item(0).getChildNodes();
+        for (int i=0; i<entries.getLength(); i++) {
+            if (!(entries.item(i) instanceof Element filter)) continue;
+            org.w3c.dom.NodeList names = filter.getElementsByTagName("action");
+            for (int n=0; n<names.getLength(); n++) {
+                actions.add(((Element)names.item(n)).getAttribute("android:name"));
+            }
+        }
+        assertTrue(actions.contains("android.intent.action.SEARCH"));
+        assertTrue(actions.contains(TvPolicy.GOOGLE_SEARCH));
+        assertFalse(actions.contains("android.intent.action.ASSIST"));
+        assertFalse(actions.contains("android.intent.action.VOICE_ASSIST"));
+        assertEquals(1, manifest.getElementsByTagName("uses-permission").getLength());
+        assertEquals("android.permission.INTERNET", ((Element)manifest.getElementsByTagName("uses-permission")
+                .item(0)).getAttribute("android:name"));
+    }
+
     @Test public void remoteShortcutOnlyLaunchesTheAppAndNeverSuppliesAWebPage() throws Exception {
         Element manifest = DocumentBuilderFactory.newInstance().newDocumentBuilder()
                 .parse(new File("src/main/AndroidManifest.xml")).getDocumentElement();

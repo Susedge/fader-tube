@@ -19,7 +19,7 @@ import java.util.List;
 /** Native controls remain available even if the website or Wi-Fi fails. */
 @SuppressLint("ViewConstructor") // This overlay takes a listener and is never inflated from XML.
 final class TvOverlay extends FrameLayout {
-    enum Action { RESUME, HOME, FILTER, EXIT }
+    enum Action { RESUME, VOICE, HOME, FILTER, EXIT }
     interface Listener { void select(Action action); }
     private static final int INK = 0xff111115, PAPER = 0xfffff9f3, MUTED = 0xffc3c2c8;
     private final Listener listener;
@@ -89,7 +89,7 @@ final class TvOverlay extends FrameLayout {
         View dot = new View(getContext());
         dot.setBackground(box(0xffff544d, 2));
         panel.addView(dot, dp(56), dp(4));
-        TextView hint = label("Hold Back for options", 15, MUTED, false);
+        TextView hint = label("Hold OK to speak   ·   Hold Back for options", 15, MUTED, false);
         hint.setPadding(0, dp(32), 0, 0);
         panel.addView(hint);
     }
@@ -126,6 +126,7 @@ final class TvOverlay extends FrameLayout {
     void menu(boolean filtering) {
         begin(true);
         button("Back to YouTube", Action.RESUME, true);
+        button(getResources().getString(R.string.voice_label), Action.VOICE, false);
         button("YouTube home", Action.HOME, false);
         button(filtering ? "Ad filter: On" : "Ad filter: Off", Action.FILTER, false);
         button("Exit Fader Tube", Action.EXIT, false);

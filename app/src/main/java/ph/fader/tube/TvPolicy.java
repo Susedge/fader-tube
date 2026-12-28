@@ -1,16 +1,32 @@
 package ph.fader.tube;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.util.Locale;
 
 /** Only the top-level TV page is navigable. Playback assets come from several CDNs. */
 final class TvPolicy {
     static final String ORIGIN = "https://www.youtube.com";
     static final String HOME = ORIGIN + "/tv";
+    static final String SEARCH = HOME + "#/search";
+    static final String GOOGLE_SEARCH = "com.google.android.gms.actions.SEARCH_ACTION";
     private static final String[] AD_HOSTS = {
             "doubleclick.net", "doubleclick.com", "googlesyndication.com",
             "googleadservices.com", "googletagservices.com", "ads.youtube.com"
     };
+
+    /** Only a plain query can cross into the TV page. Never interpret voice text as a URL. */
+    static String searchPage(String query) {
+        if (query == null || query.length() > 512) return null;
+        String text = query.trim();
+        if (text.isEmpty()) return null;
+        try {
+            return SEARCH + "?q=" + URLEncoder.encode(text, "UTF-8").replace("+", "%20");
+        } catch (UnsupportedEncodingException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
 
     static boolean allowedPage(String address) {
         if (address == null) return false;

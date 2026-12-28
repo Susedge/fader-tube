@@ -2,12 +2,16 @@ package ph.fader.tube;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.SearchManager;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.speech.RecognizerIntent;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,6 +26,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
@@ -29,12 +34,15 @@ import androidx.webkit.WebViewFeature;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Scanner;
 
 /** Dedicated TV browser. There is no address bar, external launcher or URL intent. */
 public final class MainActivity extends Activity {
     private static final int FILL = ViewGroup.LayoutParams.MATCH_PARENT;
+    private static final int VOICE_REQUEST = 101;
+    private static final int HOLD_OK_MS = 700;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private FrameLayout root;
     private TvOverlay overlay;
@@ -43,6 +51,8 @@ public final class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback fullScreenCallback;
     private volatile boolean filtering;
     private boolean backDown, longBack, loading;
+    private boolean foreground, recognizing;
+    private KeyEvent centerDown;
     private String filterSource, guideSource;
     private final Runnable timeout = () -> {
         if (loading) error("YouTube is taking too long to respond.");
@@ -51,6 +61,11 @@ public final class MainActivity extends Activity {
         if (!backDown) return;
         longBack = true;
         menu();
+    };
+    private final Runnable holdCenter = () -> {
+        if (centerDown == null) return;
+        centerDown = null;
+        voiceSearch();
     };
 
     @Override protected void onCreate(Bundle saved) {
@@ -65,7 +80,20 @@ public final class MainActivity extends Activity {
         root.addView(overlay, new FrameLayout.LayoutParams(FILL, FILL));
         filterSource = readScript("clean-tv.js");
         guideSource = readScript("guide-fit.js");
-        home();
+        String firstPage = saved == null ? searchFrom(getIntent()) : null;
+        openDocument(firstPage != null ? firstPage : TvPolicy.HOME);
+    }
+
+    private static String searchFrom(Intent intent) {
+        String action = intent.getAction();
+        if (!Intent.ACTION_SEARCH.equals(action) && !TvPolicy.GOOGLE_SEARCH.equals(action)) return null;
+        return TvPolicy.searchPage(intent.getStringExtra(SearchManager.QUERY));
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String page = searchFrom(intent);
+        if (page != null) showSearch(page);
     }
 
     private String readScript(String name) {
@@ -88,6 +116,7 @@ public final class MainActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
         if (focus) immersive();
+        else cancelPresses();
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -215,7 +244,9 @@ public final class MainActivity extends Activity {
         });
     }
 
-    private void home() {
+    private void home() { openDocument(TvPolicy.HOME); }
+
+    private void openDocument(String page) {
         // Start a fresh document, even when the TV page changed only its URL fragment.
         if (web != null) destroyBrowser();
         loading = true;
@@ -229,7 +260,68 @@ public final class MainActivity extends Activity {
         }
         ui.removeCallbacks(timeout);
         ui.postDelayed(timeout, 30_000);
-        web.loadUrl(TvPolicy.HOME);
+        web.loadUrl(page);
+    }
+
+    private void showSearch(String page) {
+        cancelPresses();
+        leaveFullScreen();
+        if (loading || web == null || !TvPolicy.allowedPage(web.getUrl())
+                || (overlay.getVisibility() == View.VISIBLE && !overlay.isMenu())) {
+            openDocument(page);
+            return;
+        }
+        dismiss();
+        // A fragment change uses the existing YouTube TV session and its normal Back stack.
+        if (page.equals(web.getUrl())) web.reload();
+        else web.loadUrl(page);
+    }
+
+    @Override public boolean onSearchRequested() {
+        return voiceSearch();
+    }
+
+    private boolean voiceSearch() {
+        if (!foreground || isFinishing() || isDestroyed()) return false;
+        if (recognizing) return true;
+        cancelPresses();
+        if (overlay.isMenu()) dismiss();
+        Intent request = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_prompt))
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        // Use the TV's one-shot speech dialog, not an Assistant web search.
+        // It owns the microphone; this app receives only the returned words.
+        Intent tvDialog = new Intent(request).setPackage("com.google.android.katniss");
+        if (tvDialog.resolveActivity(getPackageManager()) != null && startRecognizer(tvDialog)) return true;
+        if (!startRecognizer(request)) {
+            Toast.makeText(this, R.string.voice_unavailable, Toast.LENGTH_LONG).show();
+            showSearch(TvPolicy.SEARCH);
+        }
+        return true;
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean startRecognizer(Intent request) {
+        try {
+            startActivityForResult(request, VOICE_REQUEST);
+            recognizing = true;
+            return true;
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            return false;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != VOICE_REQUEST) return;
+        recognizing = false;
+        if (resultCode != RESULT_OK || data == null) return;
+        ArrayList<String> words = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        if (words == null || words.isEmpty()) return;
+        String page = TvPolicy.searchPage(words.get(0));
+        if (page != null) showSearch(page);
     }
 
     private void leaveFullScreen() {
@@ -265,6 +357,7 @@ public final class MainActivity extends Activity {
     private void action(TvOverlay.Action action) {
         switch (action) {
             case RESUME: dismiss(); break;
+            case VOICE: voiceSearch(); break;
             case HOME: home(); break;
             case FILTER:
                 filtering = !filtering;
@@ -278,6 +371,14 @@ public final class MainActivity extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         int key = event.getKeyCode();
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+        // Some TV firmwares deliver Search locally. A global Assistant key
+        // consumed by system policy never enters this activity.
+        if (key == KeyEvent.KEYCODE_SEARCH || key == KeyEvent.KEYCODE_VOICE_ASSIST
+                || key == KeyEvent.KEYCODE_ASSIST) {
+            if (down && event.getRepeatCount() == 0) voiceSearch();
+            return true;
+        }
+        if (centerDown != null && key != centerDown.getKeyCode()) cancelPresses();
         if (key == KeyEvent.KEYCODE_MENU) {
             if (down && event.getRepeatCount() == 0) menu();
             return true;
@@ -297,12 +398,36 @@ public final class MainActivity extends Activity {
         if (overlay.getVisibility() == View.VISIBLE) {
             return overlay.handle(event) || super.dispatchKeyEvent(event);
         }
-        if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_NUMPAD_ENTER) {
-            return super.dispatchKeyEvent(new KeyEvent(event.getDownTime(), event.getEventTime(),
-                    event.getAction(), KeyEvent.KEYCODE_ENTER, event.getRepeatCount(), event.getMetaState(),
-                    event.getDeviceId(), event.getScanCode(), event.getFlags(), event.getSource()));
+        if (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER
+                || key == KeyEvent.KEYCODE_NUMPAD_ENTER) {
+            if (down && event.getRepeatCount() == 0) {
+                centerDown = new KeyEvent(event);
+                ui.postDelayed(holdCenter, HOLD_OK_MS);
+            } else if (event.getAction() == KeyEvent.ACTION_UP && centerDown != null) {
+                KeyEvent press = centerDown;
+                cancelPresses();
+                if (!event.isCanceled()) {
+                    // Wait for release so a voice search cannot also open the highlighted video.
+                    sendEnter(press);
+                    sendEnter(event);
+                }
+            }
+            return true;
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    private void sendEnter(KeyEvent event) {
+        super.dispatchKeyEvent(new KeyEvent(event.getDownTime(), event.getEventTime(),
+                event.getAction(), KeyEvent.KEYCODE_ENTER, 0, event.getMetaState(),
+                event.getDeviceId(), event.getScanCode(), event.getFlags(), event.getSource()));
+    }
+
+    private void cancelPresses() {
+        centerDown = null;
+        backDown = false;
+        ui.removeCallbacks(holdCenter);
+        ui.removeCallbacks(holdBack);
     }
 
     private void back() {
@@ -320,8 +445,8 @@ public final class MainActivity extends Activity {
     @Override public void onBackPressed() { back(); }
 
     @Override protected void onPause() {
-        backDown = false;
-        ui.removeCallbacks(holdBack);
+        foreground = false;
+        cancelPresses();
         if (web != null) {
             web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(v=>v.pause())", null);
             web.onPause();
@@ -331,6 +456,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        foreground = true;
         if (web != null) web.onResume();
     }
 
