@@ -1,0 +1,11 @@
+<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><style>* {display:block}head, [hidden] {display:none}body{font-family:sans-serif;background:#111;color:white;text-align:center;padding-top:8vh} ytlr-account-selector{display:flex;align-items:start;justify-content:center;gap:25px} ytlr-tile-renderer{width:130px;border-radius:12px;padding:10px}ytlr-tile-renderer:focus{outline:3px solid white}ytlr-tile-header-renderer{margin:auto;width:70px;height:70px;border-radius:50%;background:#546} ytlr-tile-metadata-renderer{margin:14px 0}</style><ytlr-app><h1>Who's watching?</h1><ytlr-account-selector></ytlr-account-selector></ytlr-app>
+<script>
+window.presses=[];
+window.addEventListener("keydown",e=>{if(e.keyCode===13)window.presses.push(document.activeElement?.id||'unknown')});
+function row(id,title,key,extra="",img="") {return '<ytlr-carousel-account idomkey="'+key+'"><ytlr-tile-renderer tabindex="-1" id="'+id+'"><ytlr-tile-header-renderer>'+img+'</ytlr-tile-header-renderer><ytlr-tile-metadata-renderer>'+title+'</ytlr-tile-metadata-renderer>'+extra+'</ytlr-tile-renderer><button aria-label="Manage" hidden></button></ytlr-carousel-account>'}
+function populate(){
+ document.querySelector("ytlr-account-selector").innerHTML=row('add','Add account','add_account')+row('alpha','Alpha','account:1')+row('beta','Beta','account:2')+row('child','Kids','kids_button')+row('guest','Guest','guest');
+ document.querySelector('#beta').focus()
+}
+populate()
+</script>

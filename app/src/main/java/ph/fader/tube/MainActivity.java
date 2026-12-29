@@ -53,7 +53,8 @@ public final class MainActivity extends Activity {
     private boolean backDown, longBack, loading;
     private boolean foreground, recognizing;
     private KeyEvent centerDown;
-    private String filterSource, guideSource;
+    private String filterSource, guideSource, profileSource;
+    private boolean profilePending, profileArmed;
     private final Runnable timeout = () -> {
         if (loading) error("YouTube is taking too long to respond.");
     };
@@ -80,6 +81,7 @@ public final class MainActivity extends Activity {
         root.addView(overlay, new FrameLayout.LayoutParams(FILL, FILL));
         filterSource = readScript("clean-tv.js");
         guideSource = readScript("guide-fit.js");
+        profileSource = readScript("startup-profile.js");
         String firstPage = saved == null ? searchFrom(getIntent()) : null;
         openDocument(firstPage != null ? firstPage : TvPolicy.HOME);
     }
@@ -238,6 +240,7 @@ public final class MainActivity extends Activity {
                 loading = false;
                 ui.removeCallbacks(timeout);
                 if (!overlay.isMenu()) dismiss();
+                selectStartupProfile();
             } else {
                 ui.postDelayed(() -> checkReady(view), 350);
             }
@@ -264,6 +267,7 @@ public final class MainActivity extends Activity {
     }
 
     private void showSearch(String page) {
+        cancelStartupProfile();
         cancelPresses();
         leaveFullScreen();
         if (loading || web == null || !TvPolicy.allowedPage(web.getUrl())
@@ -284,6 +288,7 @@ public final class MainActivity extends Activity {
     private boolean voiceSearch() {
         if (!foreground || isFinishing() || isDestroyed()) return false;
         if (recognizing) return true;
+        cancelStartupProfile();
         cancelPresses();
         if (overlay.isMenu()) dismiss();
         Intent request = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -371,6 +376,7 @@ public final class MainActivity extends Activity {
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         int key = event.getKeyCode();
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+        if (down) cancelStartupProfile();
         // Some TV firmwares deliver Search locally. A global Assistant key
         // consumed by system policy never enters this activity.
         if (key == KeyEvent.KEYCODE_SEARCH || key == KeyEvent.KEYCODE_VOICE_ASSIST
@@ -431,6 +437,7 @@ public final class MainActivity extends Activity {
     }
 
     private void back() {
+        cancelStartupProfile();
         if (overlay.isMenu()) dismiss();
         else if (overlay.getVisibility() == View.VISIBLE) finish();
         else if (customView != null) leaveFullScreen();
@@ -444,8 +451,32 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { back(); }
 
+    // Open once per foreground visit, not on every hash change, filter reload
+    // or return from the speech dialog. A manual profile change always wins.
+    @Override protected void onStart() {
+        super.onStart();
+        profilePending = !recognizing;
+    }
+
+    private void selectStartupProfile() {
+        if (!profilePending || !foreground || loading || web == null
+                || overlay.getVisibility() == View.VISIBLE || !TvPolicy.allowedPage(web.getUrl())) return;
+        profilePending = false;
+        profileArmed = true;
+        web.evaluateJavascript(profileSource, null);
+    }
+
+    private void cancelStartupProfile() {
+        profilePending = false;
+        if (profileArmed && web != null) {
+            web.evaluateJavascript("window.__faderCancelProfile?.()", null);
+        }
+        profileArmed = false;
+    }
+
     @Override protected void onPause() {
         foreground = false;
+        cancelStartupProfile();
         cancelPresses();
         if (web != null) {
             web.evaluateJavascript("document.querySelectorAll('video,audio').forEach(v=>v.pause())", null);
@@ -458,6 +489,7 @@ public final class MainActivity extends Activity {
         super.onResume();
         foreground = true;
         if (web != null) web.onResume();
+        selectStartupProfile();
     }
 
     private void destroyBrowser() {

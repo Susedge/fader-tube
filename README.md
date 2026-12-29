@@ -12,7 +12,10 @@ The left menu automatically keeps the profile row and Settings within the visibl
 
 1. Open **Fader Tube** from the TV's Apps row. This app is separate from Fader TV, SmartTube and the official YouTube app. The remote's dedicated YouTube button still opens its usual app.
 2. To try it without an account, choose **More options → Watch as guest** if YouTube offers it. On a fresh profile, **Search** may be the best place to start. For sign-in, use YouTube's on-screen phone pairing instructions. The app does not import your Google TV account or ask for a password.
-3. Press **OK** on a video. Press **Back** to return to the previous YouTube screen. Hold **Back** for the Fader Tube menu.
+3. When YouTube asks **Who's watching?** at startup, Fader Tube selects the first available saved profile in the order shown. It skips Add account, Guest, Kids and visibly locked profiles. If there is no eligible saved profile, sign in normally. PIN and account verification prompts still apply.
+4. Press **OK** on a video. Press **Back** to return to the previous YouTube screen. Hold **Back** for the Fader Tube menu.
+
+**To choose a different profile**, use the remote as the picker appears or open YouTube's profile menu later. The automatic choice runs only at startup, not while browsing. It does not switch accounts if YouTube already opened the home page, and does not store credentials or profile names. On a shared TV, watch history and recommendations may be associated with the selected profile.
 
 | Remote | Action |
 | --- | --- |
@@ -51,7 +54,7 @@ Use JDK 17 and Android SDK platform 35. Set `ANDROID_HOME` or configure your SDK
 ```powershell
 .\gradlew.bat testDebugUnitTest lintDebug assembleDebug
 node --test tools/filter.test.mjs tools/guide-fit.test.mjs
-# Optional: on a dedicated test emulator, test with simulated speech results
+# Optional: on a dedicated emulator, test a synthetic profile picker and speech results
 .\gradlew.bat connectedDebugAndroidTest
 # Only when provisioning a new signing identity, not for updates:
 .\tools\New-SigningKey.ps1
