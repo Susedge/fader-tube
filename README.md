@@ -15,6 +15,8 @@ The left menu automatically keeps the profile row and Settings within the visibl
 3. When YouTube asks **Who's watching?** at startup, Fader Tube selects the first available saved profile in the order shown. It skips Add account, Guest, Kids and visibly locked profiles. If there is no eligible saved profile, sign in normally. PIN and account verification prompts still apply.
 4. Press **OK** on a video. Press **Back** to return to the previous YouTube screen. Hold **Back** for the Fader Tube menu.
 
+**Touchscreens** can swipe up or down to move between rows and left or right to browse videos in a row. A longer drag moves through several items. Tap to open a video. The options and retry panels scroll vertically when the screen is short.
+
 **To choose a different profile**, use the remote as the picker appears or open YouTube's profile menu later. The automatic choice runs only at startup, not while browsing. It does not switch accounts if YouTube already opened the home page, and does not store credentials or profile names. On a shared TV, watch history and recommendations may be associated with the selected profile.
 
 | Remote | Action |
@@ -45,7 +47,7 @@ Google TV may reserve the [Assistant button](https://developer.android.com/refer
 
 ## Install or update
 
-Download the signed APK from [Releases](https://github.com/Susedge/fader-tube/releases/latest) with access to this private repository. Use the TV's installer or an authorized Android debugging connection. Install over an existing signed release to keep this app's data. Do not remove Fader TV or SmartTube.
+Download the signed APK from [Releases](https://github.com/Susedge/fader-tube/releases/latest). Use the device's installer or an authorized Android debugging connection. Install over an existing signed release to keep this app's data. Do not remove Fader TV or SmartTube.
 
 ## Development
 

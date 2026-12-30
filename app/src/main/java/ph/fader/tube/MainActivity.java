@@ -124,7 +124,7 @@ public final class MainActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @SuppressWarnings("deprecation")
     private void createBrowser() {
-        WebView view = new WebView(this);
+        WebView view = new TvBrowser(this, this::cancelStartupProfile);
         if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(true);
         web = view;
         view.setBackgroundColor(Color.rgb(17, 17, 21));

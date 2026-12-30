@@ -20,7 +20,7 @@
         android:theme="@style/TubeTheme"
         android:banner="@drawable/banner"
         android:icon="@drawable/icon">
-        <!-- A TV remote and landscape screen are the only supported form factor. -->
+        <!-- The TV site uses a landscape layout for both remotes and touch. -->
         <activity android:name=".MainActivity"
             tools:ignore="DiscouragedApi"
             android:configChanges="screenSize|orientation|keyboardHidden|keyboard|navigation"

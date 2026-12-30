@@ -11,6 +11,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -70,7 +71,11 @@ final class TvOverlay extends FrameLayout {
             panel.setBackground(bg);
             panel.setPadding(dp(22), dp(14), dp(22), dp(22));
         }
-        addView(panel, new LayoutParams(dp(sheet ? 340 : 490), LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        // On short landscape screens let the sheet scroll, keeping every button reachable.
+        ScrollView scroll = new ScrollView(getContext());
+        scroll.setOverScrollMode(OVER_SCROLL_IF_CONTENT_SCROLLS);
+        scroll.addView(panel, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
+        addView(scroll, new LayoutParams(dp(sheet ? 340 : 490), LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         LinearLayout brand = new LinearLayout(getContext());
         brand.setGravity(Gravity.CENTER);
         ImageView mark = new ImageView(getContext());
@@ -147,7 +152,6 @@ final class TvOverlay extends FrameLayout {
         choices.add(b);
         b.setFocusable(true);
         if (Build.VERSION.SDK_INT >= 26) b.setDefaultFocusHighlightEnabled(false);
-        b.setFocusableInTouchMode(true);
         b.setOnClickListener(v -> listener.select(action));
         b.setBackground(box(0xff29292f, 14));
         b.setOnFocusChangeListener((v, active) -> {
